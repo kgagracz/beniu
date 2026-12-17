@@ -78,6 +78,7 @@ textarea{width:100%;min-height:64px;resize:vertical;line-height:1.4}
     <option value="new">Jeszcze nie widziane</option>
     <option value="seen">Widziane, nie wysłane</option>
     <option value="sent">Wysłane</option>
+    <option value="removed">Usunięte</option>
   </select>
   <span id="st">Zapisuje się w tej przeglądarce</span>
   <button type="button" id="exp">Eksportuj</button>
@@ -153,7 +154,7 @@ const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.set
 const all=()=>OFFERS.concat(Object.entries(OWN).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).map(([id,o])=>({id,c:"own",t:o.t,co:o.co,p:o.p,u:o.u,w:""})));
 
 function stats(){
-  const a=all(),n=a.length,sent=a.filter(o=>S[o.id]?.sent).length,seen=a.filter(o=>S[o.id]?.seen||S[o.id]?.sent).length;
+  const a=all().filter(o=>!S[o.id]?.removed),n=a.length,sent=a.filter(o=>S[o.id]?.sent).length,seen=a.filter(o=>S[o.id]?.seen||S[o.id]?.sent).length;
   $("stats").innerHTML=`<div class="stat"><b>${n}</b><span>ofert</span></div><div class="stat"><b>${seen}</b><span>przejrzanych</span></div><div class="stat hot"><b>${sent}</b><span>CV wysłanych</span></div><div class="stat"><b>${n-seen}</b><span>do sprawdzenia</span></div>`;
   $("bar").innerHTML=`<i class="s" style="width:${n?sent/n*100:0}%"></i><i class="v" style="width:${n?(seen-sent)/n*100:0}%"></i>`;
 }
@@ -173,7 +174,7 @@ function card(o){
     <label class="tg${s.sent?" on":""}"><input type="checkbox" data-k="sent" ${s.sent?"checked":""}>Wysłałem CV</label></div>
    <div class="when">${s.sentAt&&s.sent?"Wysłane "+fmt(s.sentAt):s.seenAt&&s.seen?"Widziane "+fmt(s.seenAt):""}</div>
    <textarea data-k="note" id="n_${esc(o.id)}" placeholder="Komentarz: z kim rozmawiałem, wynagrodzenie, termin…" aria-label="Komentarz">${esc(s.note||"")}</textarea>
-   <div class="row" style="justify-content:space-between"><span class="saved"></span>${o.c==="own"?`<button class="del" data-del="1">Usuń</button>`:""}</div>
+   <div class="row" style="justify-content:space-between"><span class="saved"></span><span class="row">${s.removed?`<button class="del" data-restore="1">Przywróć</button>${o.c==="own"?`<button class="del" data-del="1">Usuń na zawsze</button>`:""}`:`<button class="del" data-del="1">Usuń</button>`}</span></div>
   </article>`;
 }
 
@@ -186,6 +187,7 @@ function render(){
     if(f==="new"&&(s.seen||s.sent))return false;
     if(f==="seen"&&(!s.seen||s.sent))return false;
     if(f==="sent"&&!s.sent)return false;
+    if((f==="removed")!==!!s.removed)return false;
     if(q&&!(o.t+" "+o.co+" "+o.p+" "+o.w+" "+(s.note||"")).toLowerCase().includes(q))return false;
     return true;
   });
@@ -214,10 +216,14 @@ document.addEventListener("click",async e=>{
   const ch=e.target.closest(".chip");if(ch){cat=ch.dataset.cat;render();return}
   const open=e.target.closest(".open");
   if(open){const id=open.closest(".card").dataset.id,s=S[id]={...(S[id]||{})};if(!s.seen){s.seen=true;s.seenAt=Date.now();save(id);setTimeout(render,50)}return}
+  const rs=e.target.closest("[data-restore]");
+  if(rs){const id=rs.closest(".card").dataset.id;S[id]={...(S[id]||{}),removed:false};local();render();return}
   const d=e.target.closest("[data-del]");
   if(d){const id=d.closest(".card").dataset.id;
-    if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Na pewno usunąć?";setTimeout(()=>{d.dataset.sure="";d.textContent="Usuń"},3000);return}
-    delete OWN[id];delete S[id];local();render();
+    if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Na pewno usunąć?";setTimeout(()=>{d.dataset.sure="";d.textContent=S[id]?.removed?"Usuń na zawsze":"Usuń"},3000);return}
+    if(S[id]?.removed){delete OWN[id];delete S[id]}
+    else S[id]={...(S[id]||{}),removed:true,removedAt:Date.now()};
+    local();render();
   }
 });
 $("q").addEventListener("input",render);
