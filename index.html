@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oferty pracy – tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--sky:light-dark(#4fb3e8,#16466b);--card:light-dark(#fff,#11203a);--line:light-dark(#dbe3ea,#22344f);--mut:light-dark(#536479,#9fb0c4);--acc:#ff7a1a;--ok:light-dark(#0f7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--sky);color:#10223a;padding:28px 0 24px}
+header h1{font-size:clamp(32px,5vw,48px);color:light-dark(#10223a,#fff)}
+header p{margin:8px 0 0;color:light-dark(#10223a,#cfe3f3);max-width:70ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:20px}
+.stat b{display:block;font:600 40px/1 Outfit,sans-serif;color:light-dark(#10223a,#fff)}
+.stat span{font-size:14px;color:light-dark(#10223a,#cfe3f3)}
+.stat.hot b{color:var(--acc)}
+.bar{height:10px;border-radius:5px;background:light-dark(#ffffff88,#ffffff22);margin-top:16px;overflow:hidden;display:flex;max-width:640px}
+.bar i{display:block;height:100%}
+.bar .s{background:var(--acc)}.bar .v{background:light-dark(#10223a,#e8eef5)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=search],select,textarea,.add input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
+input[type=search]{flex:1 1 220px}
+button,.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.chip[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#4fb3e8;color:#10223a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#4fb3e8;color:#10223a;border-color:#4fb3e8}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding:20px 0 60px}
+section{margin-top:28px}
+section h2{font-size:24px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.sent{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card.seen:not(.sent){opacity:.86}
+.card h3{font-size:19px}
+.meta{font-size:14px;color:var(--mut)}
+.why{font-size:15px;margin:0}
+.warn{font-size:13px;color:var(--acc);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:#10223a;color:#fff;text-decoration:none;font-weight:600}
+:root[data-theme=dark] .open{background:#4fb3e8;color:#10223a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .open{background:#4fb3e8;color:#10223a}}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer;user-select:none;font-size:15px}
+.tg input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.tg.on{border-color:var(--acc);font-weight:600}
+textarea{width:100%;min-height:64px;resize:vertical;line-height:1.4}
+.saved{font-size:13px;color:var(--ok);min-height:1em}
+.when{font-size:13px;color:var(--mut)}
+.del{min-height:36px;padding:0 12px;font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);padding:24px 0}
+.add{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.add button{background:var(--acc);color:#10223a;border-color:var(--acc);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+#st{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Oferty pracy: rurociągi, piece, rafinerie</h1>
+  <p>Zaznaczaj, co już przejrzałeś i gdzie wysłałeś CV, i dopisuj notatki. Wszystko zapisuje się samo.</p>
+  <div class="stats" id="stats"></div>
+  <div class="bar" id="bar"></div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+  <input type="search" id="q" placeholder="Szukaj firmy, miasta, stanowiska…" aria-label="Szukaj">
+  <select id="f" aria-label="Pokaż">
+    <option value="all">Wszystkie</option>
+    <option value="new">Jeszcze nie widziane</option>
+    <option value="seen">Widziane, nie wysłane</option>
+    <option value="sent">Wysłane</option>
+  </select>
+  <span id="st">Zapisuje się w tej przeglądarce</span>
+  <button type="button" id="exp">Eksportuj</button>
+  <label class="chip" style="display:inline-flex;align-items:center">Importuj<input type="file" id="imp" accept=".json" hidden></label>
+</div><div class="wrap row" id="cats" style="margin-top:8px"></div></div>
+
+<main class="wrap">
+  <div id="list"></div>
+  <section>
+    <h2>Dodaj własną ofertę</h2>
+    <form class="add" id="addf">
+      <input id="a_t" placeholder="Stanowisko" required aria-label="Stanowisko">
+      <input id="a_c" placeholder="Firma" aria-label="Firma">
+      <input id="a_p" placeholder="Miejsce" aria-label="Miejsce">
+      <input id="a_u" placeholder="Link (https://…)" aria-label="Link">
+      <button type="submit">Dodaj</button>
+    </form>
+  </section>
+  <p class="note">Oferty zebrane 17.12.2026 z wyszukiwarki. Część ogłoszeń mogła już wygasnąć, więc sprawdź datę po otwarciu.</p>
+</main>
+
+<script>
+{
+const CATS=[
+ ["pipe","Rurociągi i projektowanie"],
+ ["heat","Piece i technika cieplna"],
+ ["refi","Rafinerie i chemia"],
+ ["steel","Huty"],
+ ["gas","Gaz i woda"],
+ ["lists","Listy ofert do przeglądania"],
+ ["own","Dodane przeze mnie"]
+];
+const OFFERS=[
+ {id:"roeslein-designer",c:"pipe",t:"Inżynier / Projektant instalacji przemysłowych (Piping Designer)",co:"Roeslein & Associates",p:"Kraków",u:"https://rocketjobs.pl/oferta-pracy/roeslein-associates-inzynier-projektant-instalacji-przemyslowych-piping-designer-pipe-drafter-krakow-inzynieria-projektowanie",w:"Izometrie i rysunki montażowe rurociągów."},
+ {id:"roeslein-montaz",c:"pipe",t:"Specjalista ds. montażu rurociągów / Koordynator montażu instalacji rurociągowych",co:"Roeslein & Associates",p:"Kraków / Dębno · 10–19 tys. zł",u:"https://www.inzynio.pl/pl/oferty?filters%5Blocation%5D%5B%5D=krakow",w:"Prefabrykacja, montaż i nadzór, czyli to, co robił jako supervisor.",x:"Link prowadzi do listy ofert z Krakowa, oferta jest na niej."},
+ {id:"iv-senior",c:"pipe",t:"Senior Piping Engineer",co:"Iv Poland",p:"Kraków · hybrydowo",u:"https://rocketjobs.pl/oferta-pracy/iv-poland-senior-piping-engineer-krakow-inzynieria-projektowanie",w:"Rurociągi przemysłowe, uzdatnianie wody i ścieki.",x:"Stanowisko senior, a termin w ogłoszeniu to 16.05.2026."},
+ {id:"hrlevelup",c:"pipe",t:"Projektant aparatury przemysłowej (rurociągi)",co:"HR Level Up",p:"Kraków",u:"https://www.pracuj.pl/praca/projektant-aparatury-przemyslowej-rurociagi-inzynier-krakow,oferta,1003851726",w:"Mgr inż., AutoCAD 3D, Plant 3D.",x:"Prawdopodobnie wygasła."},
+ {id:"jacobs-asyst-gaz",c:"pipe",t:"Asystent projektanta sieci / instalacji gazowych",co:"Jacobs",p:"Kraków · hybrydowo",u:"https://careers.jacobs.com/job/15321082/",w:"Modelowanie 3D i sieci gazowe."},
+ {id:"jacobs-proj-gaz",c:"pipe",t:"Projektant sieci / instalacji gazowych",co:"Jacobs",p:"Małopolska",u:"https://www.pracuj.pl/praca/projektant-sieci-instalacji-gazowych-malopolskie,oferta,9411477",w:"Projektowanie sieci gazowych.",x:"Starsze ogłoszenie, wymagało uprawnień projektowych."},
+ {id:"techglass",c:"heat",t:"Specjalista Techniki Cieplnej",co:"Techglass",p:"Kraków",u:"https://www.pracuj.pl/praca/specjalista-techniki-cieplnej-krakow-zygmunta-starego-124,oferta,1003791679",w:"Piece szklarskie: rozgrzewanie, studzenie i uruchamianie. Prawie to samo co Forglass."},
+ {id:"kr-procesowe",c:"refi",t:"Kierownik robót: instalacje procesowe i rurociągi przemysłowe",co:"praca.pl",p:"Cała Polska",u:"https://www.praca.pl/kierownik-robot-instalacje-procesowe-i-rurociagi-przemyslowe_541329.html",w:"Wymagane 3 lata w instalacjach przemysłowych."},
+ {id:"orlen-krosno",c:"refi",t:"Kierownik robót (K/M)",co:"ORLEN Technologie",p:"Krosno",u:"https://www.praca.pl/kierownik-robot-k-m_10805192.html",w:"Nadzór nad robotami według dokumentacji i harmonogramu. Plusem jest doświadczenie z Orlenu."},
+ {id:"orlen-bebee",c:"refi",t:"Kierownik robót (K/M), inne ogłoszenie",co:"ORLEN Technologie",p:"Krosno",u:"https://bebee.com/pl/jobs/kierownik-robot-k-m-orlen-technologie-spoka-akcyjna-krosno--infoprac-15701454",w:"Wymagają 5 lat jako kierownik budowy lub robót, ale i tak warto aplikować."},
+ {id:"polimex-olefiny",c:"refi",t:"Kierownik robót: Olefiny III",co:"Polimex Mostostal",p:"Płock",u:"https://www.teraz-srodowisko.pl/praca/oferta/polimex-mostostal-s.a.-kierownik-robot-branza-konstrukcyjno-budowlana-sanitarna-olefiny-iii-71152.html",w:"Rurociągi procesowe i zbiorniki ciśnieniowe.",x:"Ogłoszenie z 2024 roku."},
+ {id:"fluor-stress",c:"refi",t:"Inżynier ds. obliczeń wytrzymałościowych orurowania (Piping Stress)",co:"Fluor",p:"Gliwice · hybrydowo",u:"https://pl.indeed.com/viewjob?jk=97ab98b74a65c6b3",w:"Projekty dla rafinerii i chemii.",x:"Wymagają 5+ lat i AutoPIPE."},
+ {id:"azoty",c:"refi",t:"Oferty pracy, m.in. specjalista mechaniczny w utrzymaniu ruchu",co:"Grupa Azoty",p:"Puławy, Tarnów i inne",u:"https://rekrutacja.grupaazoty.com/167-oferty-pracy/lang/pl-PL/portaladID/86/guid/18a075c8-c1c3-491e-9ef7-fda0bac84394/default.aspx",w:"Instalacje mocznika i melaminy, nadzór nad remontami."},
+ {id:"synthos",c:"refi",t:"Oferty pracy",co:"Synthos",p:"Oświęcim",u:"https://www.aplikuj.pl/pracodawca/153229/synthos-s-a",w:"Utrzymanie ruchu i technologia w zakładach chemicznych."},
+ {id:"am-dabrowa",c:"steel",t:"Inżynier Mechanik w utrzymaniu ruchu odlewni i inne",co:"ArcelorMittal Poland",p:"Dąbrowa Górnicza",u:"https://pl.jooble.org/praca-arcelormittal/D%C4%85browa-G%C3%B3rnicza",w:"Miał już staż w tej firmie, co ułatwia start."},
+ {id:"am-pracuj",c:"steel",t:"Wszystkie oferty ArcelorMittal",co:"ArcelorMittal Poland",p:"Kraków, Dąbrowa, Sosnowiec",u:"https://pracodawcy.pracuj.pl/profile/arcelormittal-poland,qnn9svf,pl",w:"Profil pracodawcy na pracuj.pl."},
+ {id:"indeed-gaz",c:"gas",t:"Projektant sieci gazowych",co:"Indeed",p:"Polska",u:"https://pl.indeed.com/q-projektant-sieci-gazowych-oferty-pracy.html",w:"Lista ofert."},
+ {id:"indeed-san",c:"gas",t:"Instalacje sanitarne i gazowe",co:"Indeed",p:"Kraków",u:"https://pl.indeed.com/q-instalacji-sanitarnych-l-krak%C3%B3w,-ma%C5%82opolskie-oferty-pracy.html",w:"Lista ofert, m.in. Genergy i projektant wod-kan-gaz."},
+ {id:"moiib",c:"gas",t:"Oferty pracy MOIIB",co:"Małopolska Izba Inżynierów Budownictwa",p:"Kraków",u:"https://map.piib.org.pl/p/oferty-pracy",w:"Sieci wodno-kanalizacyjne i oczyszczalnie."},
+ {id:"indeed-piping-krk",c:"lists",t:"Piping Engineer w Krakowie",co:"Indeed",p:"Kraków",u:"https://pl.indeed.com/q-piping-engineer-l-krak%C3%B3w,-ma%C5%82opolskie-oferty-pracy.html",w:"Tu są m.in. Jacobs, Air Liquide i AB Industry."},
+ {id:"jobsora-piping",c:"lists",t:"Piping: oferty z grudnia 2026",co:"Jobsora",p:"Polska",u:"https://pl.jobsora.com/praca/q-piping",w:"Jacobs Piping Engineer i inne."},
+ {id:"money-piping",c:"lists",t:"Piping Engineer",co:"praca.money.pl",p:"Polska",u:"https://praca.money.pl/oferty-pracy/k/inzynieria-projektownie-technika/s/piping-engineer/",w:"M.in. Fluor Piping Design Engineer w Gliwicach."},
+ {id:"li-proj-rur",c:"lists",t:"Projektant rurociągów",co:"LinkedIn",p:"Polska",u:"https://pl.linkedin.com/jobs/projektant-ruroci%C4%85g%C3%B3w-jobs",w:"Lista ofert."},
+ {id:"indeed-energetyk",c:"lists",t:"Inżynier energetyk",co:"Indeed",p:"Polska",u:"https://pl.indeed.com/Praca-In%C5%BCynier-Energetyk",w:"Technika cieplna, m.in. NTTrade w Katowicach."},
+ {id:"pracuj-ib-krk",c:"lists",t:"Inżynier budowy w Krakowie",co:"pracuj.pl",p:"Kraków",u:"https://www.pracuj.pl/praca/in%C5%BCynier%20budowy;kw/krakow;wp",w:"Lista ofert."}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+const fmt=t=>t?new Date(t).toLocaleDateString("pl-PL",{day:"numeric",month:"short"}):"";
+
+let S={};       // id -> {seen,sent,note,seenAt,sentAt}
+let OWN={};     // id -> {t,co,p,u,at}
+let cat="all";
+const LS="oferty-state-v1", LSO="oferty-own-v1";
+try{S=JSON.parse(localStorage.getItem(LS)||"{}");OWN=JSON.parse(localStorage.getItem(LSO)||"{}")}catch(e){}
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSO,JSON.stringify(OWN))}catch(e){$("st").textContent="Nie udało się zapisać w przeglądarce"}};
+
+const all=()=>OFFERS.concat(Object.entries(OWN).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).map(([id,o])=>({id,c:"own",t:o.t,co:o.co,p:o.p,u:o.u,w:""})));
+
+function stats(){
+  const a=all(),n=a.length,sent=a.filter(o=>S[o.id]?.sent).length,seen=a.filter(o=>S[o.id]?.seen||S[o.id]?.sent).length;
+  $("stats").innerHTML=`<div class="stat"><b>${n}</b><span>ofert</span></div><div class="stat"><b>${seen}</b><span>przejrzanych</span></div><div class="stat hot"><b>${sent}</b><span>CV wysłanych</span></div><div class="stat"><b>${n-seen}</b><span>do sprawdzenia</span></div>`;
+  $("bar").innerHTML=`<i class="s" style="width:${n?sent/n*100:0}%"></i><i class="v" style="width:${n?(seen-sent)/n*100:0}%"></i>`;
+}
+
+function cats(){
+  const a=all();
+  $("cats").innerHTML=[["all","Wszystkie"]].concat(CATS.filter(([k])=>a.some(o=>o.c===k))).map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${esc(l)}</button>`).join("");
+}
+
+function card(o){
+  const s=S[o.id]||{},u=safeUrl(o.u);
+  return `<article class="card${s.seen?" seen":""}${s.sent?" sent":""}" data-id="${esc(o.id)}">
+   <div><h3>${esc(o.t)}</h3><div class="meta">${esc(o.co)}${o.p?" · "+esc(o.p):""}</div></div>
+   ${o.w?`<p class="why">${esc(o.w)}</p>`:""}${o.x?`<div class="warn">${esc(o.x)}</div>`:""}
+   <div class="row">${u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener">Otwórz ofertę</a>`:""}
+    <label class="tg${s.seen?" on":""}"><input type="checkbox" data-k="seen" ${s.seen?"checked":""}>Widziałem</label>
+    <label class="tg${s.sent?" on":""}"><input type="checkbox" data-k="sent" ${s.sent?"checked":""}>Wysłałem CV</label></div>
+   <div class="when">${s.sentAt&&s.sent?"Wysłane "+fmt(s.sentAt):s.seenAt&&s.seen?"Widziane "+fmt(s.seenAt):""}</div>
+   <textarea data-k="note" id="n_${esc(o.id)}" placeholder="Komentarz: z kim rozmawiałem, wynagrodzenie, termin…" aria-label="Komentarz">${esc(s.note||"")}</textarea>
+   <div class="row" style="justify-content:space-between"><span class="saved"></span>${o.c==="own"?`<button class="del" data-del="1">Usuń</button>`:""}</div>
+  </article>`;
+}
+
+function render(){
+  stats();cats();
+  const q=$("q").value.trim().toLowerCase(),f=$("f").value;
+  const a=all().filter(o=>{
+    const s=S[o.id]||{};
+    if(cat!=="all"&&o.c!==cat)return false;
+    if(f==="new"&&(s.seen||s.sent))return false;
+    if(f==="seen"&&(!s.seen||s.sent))return false;
+    if(f==="sent"&&!s.sent)return false;
+    if(q&&!(o.t+" "+o.co+" "+o.p+" "+o.w+" "+(s.note||"")).toLowerCase().includes(q))return false;
+    return true;
+  });
+  const html=CATS.map(([k,l])=>{const g=a.filter(o=>o.c===k);return g.length?`<section><h2>${esc(l)}</h2><div class="grid">${g.map(card).join("")}</div></section>`:""}).join("");
+  $("list").innerHTML=html||`<p class="empty">Nic nie pasuje do filtrów.</p>`;
+}
+
+/* --- zapis --- */
+const timers={};
+function save(){local()}
+function flash(card,txt){const el=card.querySelector(".saved");if(el){el.textContent=txt;clearTimeout(el._t);el._t=setTimeout(()=>el.textContent="",1800)}}
+
+document.addEventListener("change",async e=>{
+  const t=e.target,c=t.closest(".card");if(!c||t.type!=="checkbox")return;
+  const id=c.dataset.id,k=t.dataset.k,s=S[id]={...(S[id]||{})};
+  s[k]=t.checked;if(t.checked)s[k+"At"]=Date.now();
+  if(k==="sent"&&t.checked&&!s.seen){s.seen=true;s.seenAt=s.seenAt||Date.now()}
+  render();save(id);
+});
+document.addEventListener("input",e=>{
+  const t=e.target,c=t.closest(".card");if(!c||t.dataset.k!=="note")return;
+  const id=c.dataset.id;S[id]={...(S[id]||{}),note:t.value};
+  clearTimeout(timers[id]);timers[id]=setTimeout(async()=>{await save(id);const cc=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(cc)flash(cc,"Zapisano")},700);
+});
+document.addEventListener("click",async e=>{
+  const ch=e.target.closest(".chip");if(ch){cat=ch.dataset.cat;render();return}
+  const open=e.target.closest(".open");
+  if(open){const id=open.closest(".card").dataset.id,s=S[id]={...(S[id]||{})};if(!s.seen){s.seen=true;s.seenAt=Date.now();save(id);setTimeout(render,50)}return}
+  const d=e.target.closest("[data-del]");
+  if(d){const id=d.closest(".card").dataset.id;
+    if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Na pewno usunąć?";setTimeout(()=>{d.dataset.sure="";d.textContent="Usuń"},3000);return}
+    delete OWN[id];delete S[id];local();render();
+  }
+});
+$("q").addEventListener("input",render);
+$("f").addEventListener("change",render);
+$("addf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const t=$("a_t").value.trim();if(!t)return;
+  let u=$("a_u").value.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+  const id="own-"+Date.now().toString(36),o={t,co:$("a_c").value.trim(),p:$("a_p").value.trim(),u,at:Date.now()};
+  OWN[id]=o;local();e.target.reset();cat="all";render();
+});
+
+
+$("exp").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({state:S,own:OWN},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="oferty-backup-"+new Date().toLocaleDateString("sv-SE")+".json";a.click();URL.revokeObjectURL(a.href);
+});
+$("imp").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.state)S={...S,...d.state};if(d.own)OWN={...OWN,...d.own};local();render();$("st").textContent="Zaimportowano"}
+  catch(err){$("st").textContent="Zły plik"}
+  e.target.value="";
+});
+addEventListener("storage",e=>{if(e.key===LS||e.key===LSO){try{S=JSON.parse(localStorage.getItem(LS)||"{}");OWN=JSON.parse(localStorage.getItem(LSO)||"{}")}catch(x){}render()}});
+
+render();
+}
+</script>
+</body>
+</html>
